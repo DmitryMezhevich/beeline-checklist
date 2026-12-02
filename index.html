@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Билайн чек-лист">
+<meta name="theme-color" content="#c9a227">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Чек-лист: номер Билайна</title>
+<style>
+:root{
+  --bg:#f6f5f1;--card:#ffffff;--fg:#1c1c1a;--mut:#6c6b66;--line:#e3e2dc;
+  --acc:#c9a227;--accfg:#1c1c1a;--ok:#2f8a4c;--warn:#b3402f;--info:#2f6fb3;--soft:#fbf6e4;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121211;--card:#1c1c1a;--fg:#ecebe6;--mut:#9c9b94;--line:#2d2d2a;
+  --acc:#e5b93a;--accfg:#121211;--ok:#5cc27d;--warn:#ef7d6b;--info:#6aa6e8;--soft:#262318;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(80px + env(safe-area-inset-bottom))}
+header h1{font-size:1.35rem;line-height:1.25;margin:8px 0 6px}
+header p{margin:0;color:var(--mut);font-size:.9rem}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.bar .row{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--mut);gap:8px}
+.track{height:8px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--ok);transition:width .25s}
+button.reset{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:4px 10px;font-size:.8rem}
+.note{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:.92rem}
+.note.warn{border-left-color:var(--warn)}
+.note.info{border-left-color:var(--info)}
+.note b{font-weight:600}
+details.phase{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}
+details.phase>summary{list-style:none;cursor:pointer;padding:14px 14px 12px;display:flex;gap:10px;align-items:flex-start}
+details.phase>summary::-webkit-details-marker{display:none}
+.num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--acc);color:var(--accfg);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.ph-t{flex:1}
+.ph-t strong{display:block;font-size:1.05rem;line-height:1.3}
+.ph-t span{display:block;color:var(--mut);font-size:.83rem;margin-top:2px}
+.cnt{font-size:.8rem;color:var(--mut);white-space:nowrap;padding-top:4px}
+.cnt.done{color:var(--ok);font-weight:600}
+.body{padding:0 14px 12px}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.item label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.item input{flex:0 0 24px;width:24px;height:24px;margin:1px 0 0;accent-color:var(--ok)}
+.item .txt{flex:1}
+.item .txt b{font-weight:600}
+.item input:checked + .txt{color:var(--mut)}
+.item input:checked + .txt > b:first-child{text-decoration:line-through}
+.more{margin:6px 0 0 36px;font-size:.88rem;color:var(--mut)}
+.more summary{color:var(--info);cursor:pointer;font-size:.85rem}
+.more p,.more ul{margin:6px 0}
+.more ul{padding-left:18px}
+.place{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:.9rem}
+.place b{display:block;font-size:.98rem}
+.place .meta{color:var(--mut);font-size:.83rem;margin:2px 0 6px}
+a{color:var(--info);text-decoration:none}
+a.btn{display:inline-block;border:1px solid var(--info);border-radius:8px;padding:5px 10px;font-size:.85rem;margin:2px 6px 2px 0}
+.tag{display:inline-block;font-size:.72rem;border-radius:4px;padding:1px 6px;margin-left:4px;vertical-align:1px;border:1px solid var(--line);color:var(--mut)}
+.tag.must{border-color:var(--warn);color:var(--warn)}
+.tag.opt{border-color:var(--info);color:var(--info)}
+h2{font-size:1.05rem;margin:26px 0 8px}
+ul.plain{padding-left:20px;margin:6px 0}
+ul.plain li{margin:4px 0}
+.say{font-style:italic}
+footer{color:var(--mut);font-size:.8rem;margin-top:28px;border-top:1px solid var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+<h1>Номер Билайна в Москве: чек-лист для гражданина Беларуси</h1>
+<p>Белорусский вокзал, несколько часов на всё. Собрано 1–2 декабря 2026 года по Threads, закону "О связи", сайтам Билайна, Госуслуг, СФР, ЕБС и СМИ.</p>
+</header>
+
+<div class="bar">
+  <div class="row"><span id="progText">Отмечено 0 из 0</span><button class="reset" id="reset" type="button">Сбросить</button></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+</div>
+
+<div class="note">
+<b>Порядок в одну строку:</b> SIM в салоне Билайна, потом СНИЛС и Госуслуги в МФЦ, потом биометрия в банке, потом активация номера. До активации на номер приходят только SMS: звонков и интернета нет ни в Москве, ни в Беларуси.
+</div>
+
+<div class="note warn">
+<b>Главный риск.</b> Иногда СНИЛС попадает в базу Госуслуг только через несколько дней. Тогда за один приезд вы успеете SIM и СНИЛС, а Госуслуги, биометрию и активацию придётся доделывать в следующий раз. План Б описан в конце.
+</div>
+
+<!-- ===== 0 ===== -->
+<details class="phase" open>
+<summary><div class="num">0</div><div class="ph-t"><strong>Дома, за 1–2 недели</strong><span>Всё, что можно сделать без поездки</span></div><div class="cnt"></div></summary>
+<div class="body">
+
+<div class="item"><label><input type="checkbox" data-id="h-passport"><span class="txt"><b>Определить, по какому паспорту всё оформлять</b> <span class="tag must">важно</span></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>СНИЛС, Госуслуги, биометрия и договор с Билайном должны быть на один и тот же документ. Если данные разойдутся, номер не активируется.</p>
+<ul>
+<li>Синий паспорт-книжка: в нём есть страница на русском, его обычно принимают без перевода (Смоленск, Рудня).</li>
+<li>Биометрический паспорт или ID-карта: обычно требуют нотариальный перевод.</li>
+<li>Билайн в 2025 году писал, что белорусам перевод не нужен, но на текущих страницах Билайна, ЕБС и МегаФона он нужен всем иностранцам. Решают на месте.</li>
+</ul></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-translate"><span class="txt"><b>Если паспорт биометрический или ID-карта: спланировать нотариальный перевод в Москве</b> <span class="tag opt">если нужно</span></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Перевод, заверенный белорусским нотариусом, могут не принять, делайте его в России. Стоит 1800–5000 ₽ и занимает около часа. Найдите заранее бюро переводов с нотариусом рядом с вокзалом и заложите этот час в план. В Петербурге перевод требовали и для синего паспорта из-за печати на белорусском языке. Если попросят, покажите страницу на русском: одному человеку это помогло.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-mail"><span class="txt"><b>Завести почту, лучше на .ru (Mail.ru или Яндекс)</b> <span class="tag must">важно</span></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Через почту подтверждают Госуслуги в МФЦ, потому что на новую SIM в первые часы SMS может не прийти. Билайн просит адрес на .ru.</p>
+<ul>
+<li>Проверьте, что в почту можно войти без кода на телефон. Белорусская SIM в первые сутки в России может не получать SMS.</li>
+<li>Запишите пароль так, чтобы он был под рукой.</li>
+<li>Войдите в почту с телефона, который возьмёте в поездку, и не выходите из неё.</li>
+</ul></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-gosreg"><span class="txt"><b>Зарегистрировать на Госуслугах упрощённую учётную запись по почте</b> <span class="tag opt">ускоряет</span></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>На gosuslugi.ru нажмите "Зарегистрироваться" и выберите "Другой способ регистрации": регистрация по e-mail, без российского номера. Проверка данных может занять до 5 рабочих дней, поэтому делайте это заранее. ФИО и данные паспорта вводите точно как в паспорте. Серию и номер пишите слитно в поле "Номер", иначе данные в СФР и на Госуслугах не совпадут.</p>
+<p>Если не успели, ничего страшного: в МФЦ учётную запись создадут и подтвердят сами.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-apps"><span class="txt"><b>Установить приложения</b>: Госуслуги, Билайн, Яндекс Карты, Яндекс Ключ или Google Authenticator</span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Через приложение Госуслуг проходят активацию номера по камере. Аутентификатор нужен, чтобы входить в Госуслуги без SMS из Беларуси. Приложение Билайна можно переключить на белорусский язык.</p>
+<p>Если в App Store вашей страны приложения Госуслуг нет, проверьте это заранее. Тогда активацию придётся проходить в салоне.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-imei"><span class="txt"><b>Узнать IMEI телефона</b>: наберите <b>*#06#</b> и сделайте скриншот</span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Договор привязывают к IMEI. Если в телефоне две SIM, у него два IMEI: нужен IMEI слота, в котором будет стоять SIM Билайна. Если потом переставить SIM в другой телефон или слот, номер заблокируют до новой проверки.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-esim"><span class="txt"><b>Решить: физическая SIM, а не eSIM</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>В салоне Билайна советуют пластиковую SIM. В Threads около 6 человек пишут, что eSIM слетает, а восстановить её из-за границы трудно.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-roaming"><span class="txt"><b>Подключить роуминг-пакет белорусского оператора</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Пакет нужен, чтобы в день поездки были карты и связь. Например, у МТС Беларусь 5 ГБ стоят 25 BYN, у A1 есть 150 минут и 10 ГБ. Включайте его ещё дома.</p>
+<p>С октября 2025 года иностранные SIM в российских сетях первые 24 часа не получают SMS и мобильный интернет ("период охлаждения"). У одних снять ограничение получается через минуту, по ссылке с капчей из SMS, у других оно держится сутки. Если не работает, вручную выберите сеть Билайна или МегаФона.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-maps"><span class="txt"><b>Скачать офлайн-карту Москвы</b> и сохранить адреса из этого чек-листа</span></label></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-day"><span class="txt"><b>Выбрать день: будни или суббота, не воскресенье</b> <span class="tag must">важно</span></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Банки рядом с вокзалом в выходные работают так: Сбер на Лесной, 4 и ВТБ закрыты в субботу и воскресенье, Сбер на Лесной, 20 открыт в субботу с 10:00 до 16:00. МФЦ работают ежедневно с 8:00 до 20:00, Билайн в "АФИ Галерее" с 10:00 до 22:00. Если едете в выходной, пользуйтесь вариантом "Афимолл" в конце чек-листа: МФЦ и Сбер там в одном здании и открыты каждый день с 10:00 до 22:00.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-shutdown"><span class="txt"><b>За день до поездки проверить, не объявлены ли ограничения мобильного интернета в центре Москвы</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Белорусский вокзал находится внутри Третьего транспортного кольца. В 2026 году интернет там ограничивали несколько раз: три недели в марте, полностью 9 мая, белые списки 27–29 октября. В такой день без Wi-Fi не войти в почту и Госуслуги. Найдите кафе с Wi-Fi рядом с МФЦ и вокзалом.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="h-money"><span class="txt"><b>Деньги</b>: российские рубли наличными и карта, которая работает в России</span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>По гайду Onliner, в салоне могут не принять наличные, а белорусская карта может не пройти. Возьмите и то и другое. Если нужен перевод паспорта, отложите на него 2000–5000 ₽.</p>
+</details></div>
+
+</div>
+</details>
+
+<!-- ===== 1 ===== -->
+<details class="phase" open>
+<summary><div class="num">1</div><div class="ph-t"><strong>Что взять с собой</strong><span>Проверить вечером перед выездом</span></div><div class="cnt"></div></summary>
+<div class="body">
+<div class="item"><label><input type="checkbox" data-id="b-pass"><span class="txt"><b>Паспорт</b>, тот самый, по которому всё оформляете</span></label></div>
+<div class="item"><label><input type="checkbox" data-id="b-tr"><span class="txt"><b>Нотариальный перевод паспорта</b>, если сделали</span></label></div>
+<div class="item"><label><input type="checkbox" data-id="b-phone"><span class="txt"><b>Телефон, заряженный полностью, и пауэрбанк</b></span></label>
+<details class="more"><summary>Подробнее</summary><p>Весь день вы будете сидеть в почте, Госуслугах и картах, а приложение Госуслуг ещё и включает камеру при активации.</p></details></div>
+<div class="item"><label><input type="checkbox" data-id="b-clip"><span class="txt"><b>Скрепку для лотка SIM</b></span></label></div>
+<div class="item"><label><input type="checkbox" data-id="b-data"><span class="txt"><b>Записанные данные</b>: адрес в Беларуси, пароль от почты, IMEI</span></label>
+<details class="more"><summary>Подробнее</summary><p>В анкете СФР указывают белорусский адрес. Если система его не принимает, пишут адрес отеля, если он есть. Регистрация по месту пребывания для СНИЛС, Госуслуг и SIM не нужна: белорусы первые 90 дней от неё освобождены.</p></details></div>
+<div class="item"><label><input type="checkbox" data-id="b-cash"><span class="txt"><b>Наличные рубли и карта</b></span></label></div>
+<div class="item"><label><input type="checkbox" data-id="b-pen"><span class="txt"><b>Ручку</b></span></label></div>
+</div>
+</details>
+
+<!-- ===== 2 ===== -->
+<details class="phase" open>
+<summary><div class="num">2</div><div class="ph-t"><strong>Билайн у вокзала: купить SIM</strong><span>3 минуты от вокзала, 20–30 минут в салоне</span></div><div class="cnt"></div></summary>
+<div class="body">
+
+<div class="place"><b>Офис Билайна в ТЦ "АФИ Галерея"</b>
+<div class="meta">пл. Тверская Застава, 4, 1-й этаж · ежедневно 10:00–22:00 · 2–3 минуты пешком, 44 м от выхода метро "Белорусская" · телефон 8 800 700-06-11</div>
+<a class="btn" href="https://yandex.ru/maps/org/32065587069/">Карточка в Яндекс Картах</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.775495,37.581928&amp;rtt=pd">Маршрут от вокзала</a>
+</div>
+<div class="place"><b>Запасной: офис Билайна на 1-й Тверской-Ямской</b>
+<div class="meta">1-я Тверская-Ямская ул., 2, стр. 2 · ежедневно 9:00–22:00 · 16 минут пешком, 1,45 км</div>
+<a class="btn" href="https://yandex.ru/maps/org/177831580938/">Карточка</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.770107,37.596480&amp;rtt=pd">Маршрут от вокзала</a>
+</div>
+
+<div class="note info">Если приехали до 10:00, начните с МФЦ (шаг 3) и купите SIM на обратном пути. Порядок "сначала документы, потом салон" тоже законен, его советуют Минцифры и текущая страница Билайна.</div>
+
+<div class="item"><label><input type="checkbox" data-id="s-hours"><span class="txt"><b>По дороге проверить в Яндекс Картах, что офис открыт</b></span></label></div>
+
+<div class="item"><label><input type="checkbox" data-id="s-ask1"><span class="txt"><b>Спросить: оформите ли договор до СНИЛС, Госуслуг и биометрии?</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Билайн отвечает по-разному. В статье 2025 года он советует купить SIM первой, а на текущей странице для иностранцев просит прийти с готовыми документами. В Рудне белоруска купила SIM Билайна первой и прошла весь путь за 3 часа. Если откажут, сначала идите в МФЦ и банк, а SIM купите в конце.</p>
+<p class="say">Можно сказать: "Я гражданин Беларуси, хочу купить SIM-карту. СНИЛС и Госуслуги сделаю сегодня в МФЦ, биометрию сдам в банке. Можно оформить договор сейчас?"</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="s-ask2"><span class="txt"><b>Спросить: есть ли у вас биометрический терминал и подтверждаете ли вы учётную запись Госуслуг?</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>С 1 октября 2026 года учётную запись Госуслуг разрешено подтверждать в салонах связи. Если в этом офисе так делают, МФЦ понадобится только для СНИЛС. Делают ли так в салонах Билайна, найти не удалось.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="s-ask3"><span class="txt"><b>Спросить: сколько дней неактивная SIM остаётся за мной?</b></span></label>
+<details class="more"><summary>Подробнее</summary><p>Срок в днях не указан ни в законе, ни у Билайна, ни в Threads. Если не успеете активировать номер сегодня, от ответа зависит, сколько у вас есть на следующий приезд.</p></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="s-tariff"><span class="txt"><b>Выбрать тариф</b>: дешёвый, без большой абонентской платы, и спросить про роуминг в Беларуси</span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Если номер нужен в основном для кодов и звонков из Беларуси, большой пакет не нужен. Спросите:</p>
+<ul>
+<li>есть ли тариф для иностранцев (Билайн перезапустил их в июле 2025 года);</li>
+<li>действуют ли на тарифе пакеты союзного роуминга (СМИ пишут о 150 бесплатных входящих минутах и до 5 ГБ, но как это сочетается с ценами Билайна, неясно);</li>
+<li>как сохранить номер, если пользоваться им редко.</li>
+</ul>
+<p>Цены Билайна в Беларуси с 1 января 2026 года: интернет 130 ₽ за 1 ГБ, исходящие звонки 6,6 ₽ за минуту, входящие 2,6 ₽, SMS 3,6 ₽.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="s-buy"><span class="txt"><b>Купить физическую SIM, назвать IMEI, проверить данные в договоре</b></span></label>
+<details class="more"><summary>Подробнее</summary><p>Проверьте, что ФИО, номер паспорта и IMEI в договоре совпадают с паспортом и телефоном. Вставьте SIM в нужный слот прямо в салоне и больше её не переставляйте.</p></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="s-write"><span class="txt"><b>Записать новый номер</b> и проверить, приходит ли на него SMS</span></label>
+<details class="more"><summary>Подробнее</summary><p>По словам Билайна, неактивная SIM принимает SMS, они нужны для банков и Госуслуг. Одна белоруска из Смоленска пишет, что SMS на новый номер не пришла. Поэтому основной способ подтверждения у вас почта.</p></details></div>
+
+</div>
+</details>
+
+<!-- ===== 3 ===== -->
+<details class="phase" open>
+<summary><div class="num">3</div><div class="ph-t"><strong>МФЦ: СНИЛС и Госуслуги</strong><span>15 минут на автобусе или 30 пешком, 1–1,5 часа на месте</span></div><div class="cnt"></div></summary>
+<div class="body">
+
+<div class="place"><b>МФЦ района Тверской</b>
+<div class="meta">Настасьинский пер., 7 · ежедневно 8:00–20:00 · 14 минут на автобусе м1 по Тверской или 29 минут пешком (2,2 км)</div>
+<a class="btn" href="https://yandex.ru/maps/org/1769997810/">Карточка</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.767762,37.604933&amp;rtt=mt">Маршрут на транспорте</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.767762,37.604933&amp;rtt=pd">Пешком</a>
+</div>
+<div class="place"><b>Запасной: МФЦ района Пресненский</b>
+<div class="meta">ул. Большая Декабрьская, 13 · ежедневно 8:00–20:00 · 23 минуты на метро (Кольцевая, потом до "Улицы 1905 года") или 29 минут пешком</div>
+<a class="btn" href="https://yandex.ru/maps/org/1374388978/">Карточка</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.767266,37.554996&amp;rtt=mt">Маршрут на транспорте</a>
+</div>
+<div class="place"><b>Запасной вечером и в выходные: флагманский МФЦ в "Афимолл Сити"</b>
+<div class="meta">Пресненская наб., 2, 1-й этаж · ежедневно 10:00–22:00 · 24 минуты: МЦД-1 от "Белорусской" до "Тестовской" и 12 минут пешком · в том же здании Сбер (шаг 4)</div>
+<a class="btn" href="https://yandex.ru/maps/org/70970882531/">Карточка</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.749162,37.539280&amp;rtt=mt">Маршрут на транспорте</a>
+</div>
+<div class="note warn">МФЦ Беговой (ул. Правды, 33) в Яндекс Картах помечен как временно не работающий, МФЦ Савёловский (Бутырская ул., 17А) как закрытый. Туда не ходите. Справочная МФЦ: <a href="tel:+74957777777">8 (495) 777-77-77</a>.</div>
+
+<div class="note info">С октября 2025 года белорусы оформляют СНИЛС и Госуслуги в любом МФЦ Москвы. В клиентскую службу СФР идти незачем: рядом с вокзалом её нет, Госуслуги там не подтверждают.</div>
+
+<div class="item"><label><input type="checkbox" data-id="m-ticket"><span class="txt"><b>Взять талон и назвать обе услуги сразу</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p class="say">"Я гражданин Беларуси. Мне нужно оформить СНИЛС, а потом зарегистрировать и подтвердить учётную запись на Госуслугах."</p>
+<p>Если есть выбор, просите сделать обе услуги одному сотруднику за один талон.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="m-snils"><span class="txt"><b>Получить СНИЛС</b> и проверить ФИО и номер паспорта в уведомлении</span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>По СФР решение принимают за 15 минут, по mos.ru СНИЛС в МФЦ выдают в день обращения. В Смоленске на это ушло 10 минут. Номер СНИЛС печатают на бумаге, сфотографируйте её. Серия и номер паспорта должны стоять так же, как на Госуслугах.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="m-gos"><span class="txt"><b>Подтвердить учётную запись Госуслуг</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Если учётную запись вы завели дома, сотрудник её подтвердит. Если нет, он её создаст. Номер для этого не нужен, используйте почту. Российский номер к Госуслугам привязывают позже, привязать можно только номер +7.</p>
+<p>Одна белоруска подтверждала Госуслуги в МФЦ по ссылке из почты: заранее войдите в почту на телефоне.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="m-check"><span class="txt"><b>Прямо в МФЦ войти в Госуслуги и проверить, что учётная запись подтверждённая и СНИЛС виден в профиле</b> <span class="tag must">важно</span></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Без СНИЛС в базе следующие шаги не сработают. Если СНИЛС на Госуслугах нет, спросите сотрудника, когда он появится. Обычно это происходит в тот же день, но бывает и через 4–6 дней. В этом случае переходите к плану Б в конце.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="m-auth"><span class="txt"><b>Включить в Госуслугах вход через аутентификатор</b></span></label>
+<details class="more"><summary>Подробнее</summary><p>В профиле, в разделе "Безопасность", настройте вход через Яндекс Ключ или Google Authenticator. Так из Беларуси можно будет входить без SMS. Об этом советуют около 16 человек в Threads.</p></details></div>
+
+</div>
+</details>
+
+<!-- ===== 4 ===== -->
+<details class="phase" open>
+<summary><div class="num">4</div><div class="ph-t"><strong>Банк: биометрия</strong><span>На обратном пути к вокзалу, 20–40 минут</span></div><div class="cnt"></div></summary>
+<div class="body">
+
+<div class="place"><b>Сбербанк, Лесная ул., 4, стр. 1</b>
+<div class="meta">пн–пт 10:00–19:30, суббота и воскресенье выходной · 6 минут пешком, 550 м</div>
+<a class="btn" href="https://yandex.ru/maps/org/1005203846/">Карточка</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.776816,37.586508&amp;rtt=pd">Маршрут от вокзала</a>
+</div>
+<div class="place"><b>ВТБ "Белорусский", 4-й Лесной пер., 4</b>
+<div class="meta">пн–пт 10:00–19:00, суббота и воскресенье выходной · 8 минут пешком, 690 м · в карточке Яндекса указана биометрия</div>
+<a class="btn" href="https://yandex.ru/maps/org/1057066856/">Карточка</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.779069,37.586931&amp;rtt=pd">Маршрут от вокзала</a>
+</div>
+<div class="place"><b>Запасной в субботу: Сбербанк, Лесная ул., 20, стр. 1</b>
+<div class="meta">пн–пт 9:30–19:30, суббота 10:00–16:00, воскресенье выходной · 13 минут пешком, 1,06 км</div>
+<a class="btn" href="https://yandex.ru/maps/org/32413334408/">Карточка</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.780522,37.592132&amp;rtt=pd">Маршрут от вокзала</a>
+</div>
+<div class="place"><b>Запасной вечером и в воскресенье: Сбербанк в "Афимолл Сити"</b>
+<div class="meta">Пресненская наб., 2, 1-й этаж · ежедневно 10:00–22:00 · в одном здании с флагманским МФЦ, туда 24 минуты на МЦД-1</div>
+<a class="btn" href="https://yandex.ru/maps/org/1006432309/">Карточка</a>
+</div>
+<div class="place"><b>Сбербанк у "Савёловской", Бутырская ул., 2/18</b>
+<div class="meta">пн–пт 9:30–20:00, суббота 10:00–16:30 · есть в списке Сбера "офисы для иностранцев" (PDF без даты) · МЦД-1 одна остановка</div>
+<a class="btn" href="https://yandex.ru/maps/org/1255204801/">Карточка</a>
+</div>
+
+<div class="item"><label><input type="checkbox" data-id="b-check"><span class="txt"><b>Перед тем как идти, позвонить в отделение или спросить на входе, сдают ли там биометрию иностранцам</b></span></label>
+<details class="more"><summary>Подробнее</summary><p>Биометрия указана только в карточке ВТБ на 4-м Лесном, в карточках Сбера её нет. Карта отделений с биометрией на Госуслугах (<a href="https://map.gosuslugi.ru/?layer=co&amp;filter=rbi">map.gosuslugi.ru</a>) 2 декабря по адресам у вокзала ничего не нашла. Если Сбер на Лесной, 4 откажет, идите в ВТБ: он в 3 минутах.</p></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="b-ask"><span class="txt"><b>Сказать: "Мне нужно сдать биометрию в Единую биометрическую систему для договора связи"</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Банк снимает лицо и голос и привязывает их к вашей учётной записи Госуслуг. Сбер для этого может попросить, кроме паспорта, миграционную карту или другой документ о пребывании. Белорусам миграционная карта не нужна, вежливо скажите об этом. В Смоленске биометрия в Сбере заняла около часа вместе с очередью. В одном случае её записали только с третьего раза.</p>
+<p>В некоторых отделениях Сбера работает "одно окно": СНИЛС, Госуслуги и биометрию делают за один визит. Но даже в одном городе отделения отвечают на это по-разному.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="b-card"><span class="txt"><b>Не соглашаться на лишнее</b>: карту, кредит, СберМобайл</span></label>
+<details class="more"><summary>Подробнее</summary><p>Иностранцев в Сбере иногда записывают на SIM СберМобайла, а отзывы о его связи в основном плохие. Вам нужна только биометрия.</p></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="b-done"><span class="txt"><b>Убедиться, что биометрия сохранена</b>: на Госуслугах должно прийти уведомление</span></label></div>
+
+</div>
+</details>
+
+<!-- ===== 5 ===== -->
+<details class="phase" open>
+<summary><div class="num">5</div><div class="ph-t"><strong>Активация номера</strong><span>15–20 минут, в салоне или самому в приложении</span></div><div class="cnt"></div></summary>
+<div class="body">
+
+<div class="item"><label><input type="checkbox" data-id="a-app"><span class="txt"><b>В приложении Госуслуг пройти услугу "Подтверждение личности для заключения договора связи"</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Ссылка на активацию приходит в уведомления Госуслуг. Нужно посмотреть в камеру и произнести цифры. Этот способ описывают ЕБС, МТС и Минцифры, в Threads так включил номер один человек. Возвращаться в салон не обязательно.</p>
+<p><a class="btn" href="https://www.gosuslugi.ru/655871/1/form">Открыть услугу на Госуслугах</a></p>
+<p>Если приложение не даёт пройти проверку, вернитесь в офис Билайна в "АФИ Галерее" и попросите активировать номер там.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="a-sim"><span class="txt"><b>Проверить номер в Госуслугах, в разделе "Профиль → Сим-карты"</b></span></label>
+<details class="more"><summary>Подробнее</summary>
+<p>Номер должен появиться в течение суток. Если рядом с ним пометка "заблокирован поставщиком услуг", нажмите "Обновить" в меню номера: одному человеку это сняло блокировку.</p>
+</details></div>
+
+<div class="item"><label><input type="checkbox" data-id="a-bind"><span class="txt"><b>Привязать новый номер к Госуслугам как основной</b></span></label></div>
+
+<div class="item"><label><input type="checkbox" data-id="a-wait"><span class="txt"><b>Если номер не заработал через час, позвонить в поддержку Билайна</b></span></label>
+<details class="more"><summary>Подробнее</summary><p>Короткий номер с SIM Билайна <a href="tel:0611">0611</a>, с любого телефона <a href="tel:88007000611">8 800 700-06-11</a>. Если не получится дозвониться, идите в салон: он рядом с вокзалом и работает до 22:00.</p></details></div>
+
+</div>
+</details>
+
+<!-- ===== 6 ===== -->
+<details class="phase" open>
+<summary><div class="num">6</div><div class="ph-t"><strong>Проверка перед поездом</strong><span>Пока вы ещё в Москве</span></div><div class="cnt"></div></summary>
+<div class="body">
+<div class="item"><label><input type="checkbox" data-id="c-call"><span class="txt"><b>Исходящий звонок с нового номера</b> проходит</span></label></div>
+<div class="item"><label><input type="checkbox" data-id="c-in"><span class="txt"><b>Входящий звонок и SMS</b> приходят</span></label></div>
+<div class="item"><label><input type="checkbox" data-id="c-net"><span class="txt"><b>Мобильный интернет</b> работает: выключите Wi-Fi и откройте любой сайт</span></label></div>
+<div class="item"><label><input type="checkbox" data-id="c-gos"><span class="txt"><b>Номер на Госуслугах</b> без пометки о блокировке</span></label></div>
+<div class="item"><label><input type="checkbox" data-id="c-photo"><span class="txt"><b>Сфотографировать договор, СНИЛС и номер</b></span></label></div>
+</div>
+</details>
+
+<!-- ===== 7 ===== -->
+<details class="phase" open>
+<summary><div class="num">7</div><div class="ph-t"><strong>После возвращения в Беларусь</strong><span>Чтобы номер не отключили</span></div><div class="cnt"></div></summary>
+<div class="body">
+
+<div class="item"><label><input type="checkbox" data-id="p-cool"><span class="txt"><b>Помнить про сутки без SMS и интернета</b> после возвращения в Россию</span></label>
+<details class="more"><summary>Подробнее</summary><p>После поездки за границу номер Билайна при возвращении в Россию на сутки остаётся без интернета и SMS. Это "период охлаждения", снять его можно по ссылке из SMS. Цены в Беларуси: интернет 130 ₽ за 1 ГБ, исходящие звонки 6,6 ₽ за минуту, входящие 2,6 ₽. На предоплате роуминг включается сам, если баланс положительный.</p></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="p-remind"><span class="txt"><b>Поставить напоминание: раз в 1–2 месяца отправлять с номера платное SMS или звонить</b> <span class="tag must">важно</span></span></label>
+<details class="more"><summary>Подробнее</summary><p>Около 19 человек в Threads пишут, что номер без активности оператор отключает. У Билайна это примерно 90 дней без платных SMS и звонков. Пополнение счёта активностью не считается, так ответила поддержка Билайна. Засчитывается ли SMS из роуминга в Беларуси, неизвестно, спросите об этом в салоне. Отключённый номер могут продать другому человеку, и он будет получать ваши коды.</p></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="p-balance"><span class="txt"><b>Держать баланс положительным</b></span></label></div>
+
+<div class="item"><label><input type="checkbox" data-id="p-nosim"><span class="txt"><b>Не переставлять SIM в другой телефон или слот</b></span></label>
+<details class="more"><summary>Подробнее</summary><p>Иначе номер заблокируют до смены IMEI в договоре и новой проверки. Это требование закона.</p></details></div>
+
+<div class="item"><label><input type="checkbox" data-id="p-proxy"><span class="txt"><b>По желанию оставить нотариальную доверенность человеку в России</b> <span class="tag opt">по желанию</span></span></label>
+<details class="more"><summary>Подробнее</summary><p>Без человека с доверенностью отключённый номер из-за границы почти не восстановить. Передавать SIM другому человеку нельзя: с 1 сентября 2025 года за это штраф до 200 000 ₽.</p></details></div>
+
+</div>
+</details>
+
+<h2>План Б: если что-то пошло не так</h2>
+<ul class="plain">
+<li><b>СНИЛС не появился на Госуслугах в тот же день.</b> SIM и СНИЛС у вас уже есть. Учётную запись подтвердите и сдайте биометрию в следующий приезд, затем активируйте номер. Узнайте в салоне, сколько дней SIM остаётся за вами.</li>
+<li><b>Салон не продаёт SIM до биометрии.</b> Сначала идите в МФЦ и банк, SIM купите в конце дня: салон работает до 22:00.</li>
+<li><b>В Сбере на Лесной, 4 не делают биометрию.</b> Идите в ВТБ на 4-м Лесном пер., 4: он в 3 минутах, и в его карточке биометрия указана. Потом Сбер на Лесной, 20 или в "Афимолле".</li>
+<li><b>Суббота или воскресенье.</b> Банки у вокзала закрыты, только Сбер на Лесной, 20 открыт в субботу до 16:00. Используйте вариант "Афимолл" ниже.</li>
+<li><b>Не успеваете до 19:00–19:30, когда закрываются банки у вокзала.</b> МФЦ и Сбер в "Афимолле" работают до 22:00, Билайн в "АФИ Галерее" тоже.</li>
+<li><b>В центре нет мобильного интернета.</b> Ищите Wi-Fi в кафе или ТЦ. В метро и аэропортах Wi-Fi может требовать российский номер.</li>
+<li><b>Не успели активировать до поезда.</b> Активацию в приложении Госуслуг теоретически можно пройти из Беларуси, но в Threads этого никто не пробовал. Госуслуги иногда блокируют вход из-за границы и через VPN на 72 часа, а у некоторых белорусских операторов сайт не открывается. Активируйте номер до отъезда, если это возможно.</li>
+</ul>
+
+<h2>Вариант "Афимолл": в выходные или вечером</h2>
+<p style="font-size:.93rem">Флагманский МФЦ и Сбербанк стоят в одном здании, ТЦ "Афимолл Сити" на Пресненской наб., 2. Оба открыты каждый день с 10:00 до 22:00. От "Белорусской" туда 24 минуты: МЦД-1 до "Тестовской" и 12 минут пешком. Порядок такой: купить SIM в Билайне у вокзала, доехать до "Афимолла", там сделать СНИЛС и Госуслуги в МФЦ и сдать биометрию в Сбере, потом активировать номер в приложении Госуслуг. Выходит около 3,5–4 часов. Сдают ли в этом Сбере биометрию иностранцам, не проверено, спросите на входе.
+<br><a class="btn" href="https://yandex.ru/maps/org/70970882531/">МФЦ в "Афимолле"</a>
+<a class="btn" href="https://yandex.ru/maps/org/1006432309/">Сбер в "Афимолле"</a>
+<a class="btn" href="https://yandex.ru/maps/?rtext=55.776300,37.580800~55.749162,37.539280&amp;rtt=mt">Маршрут от вокзала</a></p>
+
+<h2>Полезные ссылки</h2>
+<ul class="plain">
+<li><a href="https://ebs.ru/ino_sim/">ЕБС: SIM-карты для иностранцев</a></li>
+<li><a href="https://moskva.beeline.ru/dobro/notice/">Билайн: страница для иностранцев</a></li>
+<li><a href="https://www.gosuslugi.ru/655871/1/form">Госуслуги: подтверждение личности для договора связи</a></li>
+<li><a href="https://map.gosuslugi.ru/?layer=co&amp;filter=rbi">Карта отделений, где сдают биометрию</a></li>
+<li><a href="https://www.mos.ru/otvet-dokumenti/kak-poluchit-snils/">mos.ru: как получить СНИЛС</a></li>
+<li><a href="https://tech.onliner.by/2026/08/25/belorusam-dlya-pokupki-sim-karty-v-rossii-nuzhno-zavesti-gosuslugi-i-nazvat-imei-telefona">Onliner: инструкция для белорусов, август 2026 года</a></li>
+<li><a href="https://forum.onliner.by/viewtopic.php?t=465522&amp;p=115253365">Форум Onliner: опыт белорусов</a></li>
+</ul>
+
+<footer>Адреса, часы работы и время в пути сверены с Яндекс Картами 2 декабря 2026 года. Время в пути посчитано от главного входа Белорусского вокзала. Перед поездкой откройте карточки ещё раз: часы могут измениться. Отметки сохраняются в этом браузере, если он позволяет хранить данные.</footer>
+</main>
+
+<script>
+(function(){
+  var KEY='beeline-checklist-v1', state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox][data-id]'));
+  boxes.forEach(function(b){ if(state[b.dataset.id]) b.checked=true; });
+  function update(){
+    var done=0;
+    boxes.forEach(function(b){ if(b.checked) done++; });
+    document.getElementById('progText').textContent='Отмечено '+done+' из '+boxes.length;
+    document.getElementById('fill').style.width=(boxes.length?done*100/boxes.length:0)+'%';
+    [].forEach.call(document.querySelectorAll('details.phase'),function(p){
+      var bs=p.querySelectorAll('input[type=checkbox][data-id]'), d=0;
+      [].forEach.call(bs,function(b){ if(b.checked) d++; });
+      var c=p.querySelector('.cnt'); c.textContent=d+'/'+bs.length;
+      c.className='cnt'+(d===bs.length&&bs.length?' done':'');
+    });
+  }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ state[b.dataset.id]=b.checked; save(); update(); }); });
+  document.getElementById('reset').addEventListener('click',function(){
+    if(!confirm('Снять все отметки?')) return;
+    boxes.forEach(function(b){ b.checked=false; }); state={}; save(); update();
+  });
+  update();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
+</body>
+</html>
