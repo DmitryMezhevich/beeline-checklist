@@ -1,6 +1,6 @@
 {
-  "name": "Чек-лист: номер Билайна",
-  "short_name": "Билайн чек-лист",
+  "name": "Чек-лист: российский номер",
+  "short_name": "Чек-лист SIM",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
