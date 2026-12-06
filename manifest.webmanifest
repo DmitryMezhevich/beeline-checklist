@@ -1,6 +1,6 @@
 {
   "name": "Чек-лист: российский номер",
-  "short_name": "Чек-лист SIM",
+  "short_name": "Чек-лист",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

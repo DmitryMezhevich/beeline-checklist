@@ -1,5 +1,5 @@
 // Offline-first: cache the app on install and serve it from cache forever.
-const CACHE = 'beeline-checklist-v4';
+const CACHE = 'beeline-checklist-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
